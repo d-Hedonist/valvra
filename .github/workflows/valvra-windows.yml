@@ -22,9 +22,10 @@ jobs:
       - name: Package
         shell: pwsh
         run: |
-          $bundle = Get-Item 'build/src/plugin/Valvra_artefacts/Release/VST3/Valvra.vst3' -ErrorAction Stop
-          $binary = Get-ChildItem $bundle.FullName -Recurse -File -Filter '*.vst3' | Select-Object -First 1
-          if (-not $binary) { throw 'VST3 binary missing' }
+          $bundle = Get-Item 'build/src/plugin/ValvraPlugin_artefacts/Release/VST3/Valvra.vst3' -ErrorAction Stop
+          $binary = Get-Item (Join-Path $bundle.FullName 'Contents/x86_64-win/Valvra.vst3') -ErrorAction Stop
+          if ($binary.Length -eq 0) { throw 'Empty VST3 binary' }
+          Get-FileHash -LiteralPath $binary.FullName -Algorithm SHA256 | Format-List
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item $bundle.FullName dist -Recurse
           Copy-Item LICENSE dist
